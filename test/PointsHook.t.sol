@@ -50,38 +50,21 @@ contract PointsHookTest is Test {
 
         poolManager.initialize(poolKey, sqrtPriceX96);
 
-        IPoolManager.ModifyLiquidityParams memory modifyParams = IPoolManager
-            .ModifyLiquidityParams({
-                tickLower: -60,
-                tickUpper: 60,
-                liquidityDelta: 10 ether,
-                salt: 0
-            });
+        IPoolManager.ModifyLiquidityParams memory modifyParams =
+            IPoolManager.ModifyLiquidityParams({tickLower: -60, tickUpper: 60, liquidityDelta: 10 ether, salt: 0});
 
         bytes memory hookData = abi.encode(address(this));
-        modifyLiquidityRouter.modifyLiquidity{value: 10 ether}(
-            poolKey,
-            modifyParams,
-            hookData
-        );
+        modifyLiquidityRouter.modifyLiquidity{value: 10 ether}(poolKey, modifyParams, hookData);
     }
 
     function test_afterSwap_awardsPoints() public {
         IPoolManager.SwapParams memory swapParams = IPoolManager.SwapParams({
-            zeroForOne: true,
-            amountSpecified: -0.1 ether,
-            sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            zeroForOne: true, amountSpecified: -0.1 ether, sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
         });
 
         bytes memory hookData = abi.encode(address(this));
         swapRouter.swap{value: 0.1 ether}(
-            poolKey,
-            swapParams,
-            PoolSwapTest.TestSettings({
-                takeClaims: false,
-                settleUsingBurn: false
-            }),
-            hookData
+            poolKey, swapParams, PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}), hookData
         );
 
         assertGt(pointsToken.balanceOf(address(this)), 0);
@@ -89,40 +72,23 @@ contract PointsHookTest is Test {
 
     function test_afterSwap_noHookData_reverts() public {
         IPoolManager.SwapParams memory swapParams = IPoolManager.SwapParams({
-            zeroForOne: true,
-            amountSpecified: -0.1 ether,
-            sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
+            zeroForOne: true, amountSpecified: -0.1 ether, sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1
         });
 
         bytes memory hookData = new bytes(0);
 
         vm.expectRevert(PointsHook.NoRecipient.selector);
         swapRouter.swap{value: 0.1 ether}(
-            poolKey,
-            swapParams,
-            PoolSwapTest.TestSettings({
-                takeClaims: false,
-                settleUsingBurn: false
-            }),
-            hookData
+            poolKey, swapParams, PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}), hookData
         );
     }
 
     function test_afterAddLiquidity_awardsPoints() public {
-        IPoolManager.ModifyLiquidityParams memory modifyParams = IPoolManager
-            .ModifyLiquidityParams({
-                tickLower: -60,
-                tickUpper: 60,
-                liquidityDelta: 10 ether,
-                salt: 0
-            });
+        IPoolManager.ModifyLiquidityParams memory modifyParams =
+            IPoolManager.ModifyLiquidityParams({tickLower: -60, tickUpper: 60, liquidityDelta: 10 ether, salt: 0});
 
         bytes memory hookData = abi.encode(address(this));
-        modifyLiquidityRouter.modifyLiquidity{value: 10 ether}(
-            poolKey,
-            modifyParams,
-            hookData
-        );
+        modifyLiquidityRouter.modifyLiquidity{value: 10 ether}(poolKey, modifyParams, hookData);
         assertGt(pointsToken.balanceOf(address(this)), 0);
     }
 }
