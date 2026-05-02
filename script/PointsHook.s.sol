@@ -14,25 +14,16 @@ contract DeployScript is Script {
         address deployer = vm.addr(privatekey);
 
         uint256 deployerNonce = vm.getNonce(deployer);
-        address predictedToken = vm.computeCreateAddress(
-            deployer,
-            deployerNonce
-        );
+        address predictedToken = vm.computeCreateAddress(deployer, deployerNonce);
 
         uint256 salt;
         address hookAddress;
-        bytes memory creationCode = abi.encodePacked(
-            type(PointsHook).creationCode,
-            abi.encode(POOL_MANAGER, predictedToken)
-        );
+        bytes memory creationCode =
+            abi.encodePacked(type(PointsHook).creationCode, abi.encode(POOL_MANAGER, predictedToken));
 
         bytes32 bytecodeHash = keccak256(creationCode);
         for (salt = 0; salt < 1000000; salt++) {
-            hookAddress = computeCreate2Address(
-                bytes32(salt),
-                bytecodeHash,
-                deployer
-            );
+            hookAddress = computeCreate2Address(bytes32(salt), bytecodeHash, deployer);
             if (uint160(hookAddress) & 0x3FFF == 0x440) break;
         }
 
